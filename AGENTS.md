@@ -124,7 +124,6 @@ npm run harness                      # validate all routes
 | `PermissionChoreographyView.swift` | ~430 | One-permission-at-a-time setup wizard: auto-fires system prompts, animated System Settings toggle mock, 1s poll auto-advances on grant. |
 | `MenuBarPanelManager.swift` | ~103 | NSStatusItem lifecycle. Menu bar icon toggles the notch panel. |
 | `OverlayWindow.swift` | ~881 | Full-screen transparent overlay hosting the blue cursor, response text, waveform, and spinner. Handles cursor animation, element pointing with bezier arcs, multi-monitor coordinate mapping, and fade-out transitions. |
-| `CompanionResponseOverlay.swift` | ~217 | SwiftUI view for the response text bubble and waveform displayed next to the cursor in the overlay. |
 | `CompanionScreenCaptureUtility.swift` | ~132 | Multi-monitor screenshot capture using ScreenCaptureKit. Returns labeled image data for each connected display. |
 | `ScreenGridAnnotationUtility.swift` | ~220 | Burns an invisible A-J / 1-8 coordinate grid onto screenshots before they are sent to vision models. Chalk-outlines user mouse circles and converts grid-cell POINT/DRAW tags to screen coordinates. |
 | `MouseOutlineTracker.swift` | ~75 | Records the user's mouse path during push-to-talk for spatial "circle this" context. |

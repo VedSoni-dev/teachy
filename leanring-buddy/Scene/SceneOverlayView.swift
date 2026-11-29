@@ -64,16 +64,6 @@ enum SceneRoughPath {
     }
 }
 
-/// A hand-drawn box as a SwiftUI shape.
-struct SceneRoughBox: Shape {
-    var seed: String
-    var roughness = 0.8
-
-    func path(in rect: CGRect) -> Path {
-        SceneRoughPath.rect(in: rect.insetBy(dx: 2, dy: 2), seed: seed, roughness: roughness)
-    }
-}
-
 // MARK: - Model
 
 @MainActor
