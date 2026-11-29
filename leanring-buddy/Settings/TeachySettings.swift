@@ -29,6 +29,8 @@ nonisolated enum TeachySettingsKey {
     static let agentAutoPermissions = "teachyAgentAutoPermissions"
     /// On (the default): once a day Teachy offers a few things it could do, from the notch.
     static let suggestionsEnabled = "teachySuggestionsEnabled"
+    /// On (the default): in an app or site with a connector, offer to connect it from the notch.
+    static let connectSuggestionsEnabled = "teachyConnectSuggestionsEnabled"
     static let shortcuts = "teachyShortcuts"
     /// "auto" (answer in the language they spoke) or a `TeachyReplyLanguages` code.
     static let replyLanguage = "teachyReplyLanguage"
@@ -462,6 +464,10 @@ nonisolated enum TeachySettingsStorage {
         bool(TeachySettingsKey.suggestionsEnabled, default: true, defaults)
     }
 
+    static func connectSuggestionsEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+        bool(TeachySettingsKey.connectSuggestionsEnabled, default: true, defaults)
+    }
+
     static func webControlPreference(_ defaults: UserDefaults = .standard) -> TeachyWebControlPreference {
         defaults.string(forKey: TeachySettingsKey.webControlPreference).flatMap(TeachyWebControlPreference.init(rawValue:)) ?? .automatic
     }
@@ -595,6 +601,10 @@ final class TeachySettings: ObservableObject {
         didSet { defaults.set(suggestionsEnabled, forKey: TeachySettingsKey.suggestionsEnabled) }
     }
 
+    @Published var connectSuggestionsEnabled: Bool {
+        didSet { defaults.set(connectSuggestionsEnabled, forKey: TeachySettingsKey.connectSuggestionsEnabled) }
+    }
+
     @Published var webControlPreference: TeachyWebControlPreference {
         didSet { defaults.set(webControlPreference.rawValue, forKey: TeachySettingsKey.webControlPreference) }
     }
@@ -652,6 +662,7 @@ final class TeachySettings: ObservableObject {
         allowBrowserCookieTools = TeachySettingsStorage.allowBrowserCookieTools(defaults)
         agentAutoPermissions = TeachySettingsStorage.agentAutoPermissions(defaults)
         suggestionsEnabled = TeachySettingsStorage.suggestionsEnabled(defaults)
+        connectSuggestionsEnabled = TeachySettingsStorage.connectSuggestionsEnabled(defaults)
         webControlPreference = TeachySettingsStorage.webControlPreference(defaults)
         pointerControlPreference = TeachySettingsStorage.pointerControlPreference(defaults)
         shortcuts = TeachySettingsStorage.shortcuts(defaults)
