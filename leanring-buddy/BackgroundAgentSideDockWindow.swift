@@ -435,37 +435,3 @@ private enum BackgroundAgentMascotDockVisualState {
     case failed
 }
 
-private enum BackgroundAgentSideDockFormatting {
-    static func formattedToolName(_ toolName: String) -> String {
-        switch toolName {
-        case "web_search", "openrouter:web_search":
-            return "web search"
-        case "web_fetch", "openrouter:web_fetch":
-            return "web fetch"
-        case "authenticated_fetch":
-            return "authenticated fetch"
-        case "list_browser_sessions":
-            return "browser sessions"
-        case "capture_screen":
-            return "screen capture"
-        case "run_applescript":
-            return "applescript"
-        case "ui_action":
-            return "ui action"
-        case "read_file":
-            return "read file"
-        case "write_file":
-            return "write file"
-        default:
-            if toolName.contains("__") {
-                let parts = toolName.split(separator: "__", maxSplits: 1).map(String.init)
-                if parts.count == 2 {
-                    let connectorLabel = parts[0].replacingOccurrences(of: "_", with: " ")
-                    let toolLabel = parts[1].replacingOccurrences(of: "_", with: " ")
-                    return "\(connectorLabel): \(toolLabel)"
-                }
-            }
-            return toolName.replacingOccurrences(of: "_", with: " ")
-        }
-    }
-}

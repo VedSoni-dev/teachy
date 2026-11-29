@@ -18,7 +18,7 @@ struct TeachySettingsWorkspace: View {
                         sidebarHeading("TEACHY")
                         ForEach([TeachySettingsPage.voice, .microphone, .dictation, .shortcuts, .cursor, .touchAndGaze, .camera]) { categoryButton($0) }
                         sidebarHeading("WORK")
-                        ForEach([TeachySettingsPage.projects, .integrations, .agents, .routines, .drawings, .memory]) { categoryButton($0) }
+                        ForEach([TeachySettingsPage.projects, .integrations, .skills, .agents, .routines, .drawings, .memory]) { categoryButton($0) }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -69,7 +69,12 @@ struct TeachySettingsWorkspace: View {
         case .integrations:
             SettingsPageGroup(title: "Browser") { BrowserExtensionSection(startsExpanded: true) }
             ConnectorsSection()
-        case .agents: AgentsSection(showsRoutines: false)
+        case .skills: TeachySkillsSettingsPage()
+        case .agents:
+            VStack(alignment: .leading, spacing: 22) {
+                TeachyActionPreferencesSection()
+                AgentsSection(showsRoutines: false)
+            }
         case .routines: RoutinesSection()
         case .drawings: DrawingsSection(startsExpanded: true, projectOptions: projects.projects.map { (id: $0.id, name: $0.name) })
         case .memory: BrainMemorySection()

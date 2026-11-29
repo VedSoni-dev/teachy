@@ -1,4 +1,6 @@
 worker/node_modules/
+# Wrangler's local state (dev databases, caches)
+**/.wrangler/
 worker/.dev.vars
 worker/.env
 .DS_Store
@@ -14,13 +16,12 @@ reference/
 *.sparkle-private.key
 teachy-sparkle-private.key
 
-# Windows / Electron build artifacts
+# Build artifacts
 node_modules/
 dist/
-# Packaged installers from `npm run dist:win` — hundreds of MB, never committed
-dist-installers/
-**/bin/
-**/obj/
 
 # launch films (Remotion project, renders): kept out of the repo
 launch/
+
+# Instagram brand material (art, voice samples): kept out of the public repo
+brand-insta/

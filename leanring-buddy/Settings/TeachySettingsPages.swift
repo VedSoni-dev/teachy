@@ -9,18 +9,29 @@ struct TeachyAccountSettingsPage: View {
             SettingsPageGroup(title: "AI payment") {
                 SettingsPageLabel(title: paymentTitle, caption: "Teachy chooses the right model for each task.")
                 if session.choice == "publik", let wallet = session.wallet {
-                    if wallet.planKind != "plan" {
-                        Text(String(format: "$%.2f", Double(wallet.balanceMicros) / 1_000_000))
-                            .font(DS.Fonts.sans(28, weight: .semibold)).foregroundColor(DS.Colors.textPrimary)
-                        Text("Available balance").font(DS.Fonts.caption).foregroundColor(DS.Colors.textSecondary)
-                    }
                     if let url = URL(string: wallet.topUpURL) {
                         Button("Open publik wallet") { NSWorkspace.shared.open(url) }
                             .buttonStyle(SettingsGlossyButtonStyle(isSelected: true)).pointerCursor()
                     }
                 }
-                Button("Change how I pay for AI") { session.changePaymentChoice() }
-                    .teachyButton(.secondary, size: .compact)
+                if session.choice == "own_key" {
+                    Button("Use publik instead") { session.usePublik() }
+                        .teachyButton(.secondary, size: .compact)
+                } else if TeachyAIRouter.ownKeyEndpoint != nil {
+                    Button("Use my own key instead") { session.useOwnKey() }
+                        .teachyButton(.secondary, size: .compact)
+                }
+            }
+            SettingsPageGroup(title: "Your own key") {
+                Text("Paste an OpenRouter key to run Teachy's AI on your own account, with no publik credit needed. Saving it switches chat over.")
+                    .font(DS.Fonts.caption).foregroundColor(DS.Colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                JevKeyRow(
+                    provider: .openRouter,
+                    title: "OpenRouter",
+                    caption: "An OpenRouter key (sk-or-…) from openrouter.ai/keys.",
+                    placeholder: "OpenRouter API key"
+                )
             }
             SettingsPageGroup(title: "Account") {
                 HStack {
@@ -45,7 +56,9 @@ struct TeachyAccountSettingsPage: View {
     }
 
     private var paymentTitle: String {
-        guard session.choice == "publik" else { return "Your own OpenRouter key" }
+        guard session.choice == "publik" else {
+            return TeachyGatewayKeyStore.isConfigured ? "Your own Vercel AI Gateway key" : "Your own OpenRouter key"
+        }
         guard let wallet = session.wallet else { return "Your publik account" }
         return wallet.planKind == "plan" ? (wallet.planLabel ?? "Your publik plan") : "Pay as you go with publik"
     }
@@ -82,7 +95,10 @@ struct TeachyGeneralSettingsPage: View {
                 TeachyRule()
                 actionRow("Replay the welcome tour", caption: "Watch the Teachy introduction again.") { companionManager.replayOnboarding() }
             }
-            SettingsPageGroup(title: "Advanced") { AdvancedSettingsSection(startsExpanded: true) }
+            SettingsPageGroup(title: "Keys") { JevKeysSettingsSection() }
+            SettingsPageGroup(title: "Advanced") {
+                AdvancedSettingsSection(startsExpanded: true)
+            }
         }
         .sheet(isPresented: $showsAbout) { TeachyAboutSettingsView() }
     }

@@ -111,6 +111,10 @@ enum DS {
             pointerColor(named: UserDefaults.standard.string(forKey: "selectedCursorColor"))
         }
 
+        /// The white fill of a `.prominent` button, and the label colour on it.
+        static let prominentFill = Color.white
+        static let onProminent = Color.black
+
         /// Text or a symbol that sits on a pointer-colour fill.
         static var onPointer: Color {
             colorOnPointerColor(named: UserDefaults.standard.string(forKey: "selectedCursorColor"))
@@ -291,6 +295,9 @@ enum TeachyButtonKind {
     case quiet
     /// Removes or stops something.
     case danger
+    /// A white capsule with a dark label: the one action of a large standalone pane,
+    /// such as Add skill in the Skills Library. Use instead of `.primary`, never beside it.
+    case prominent
 }
 
 enum TeachyButtonSize {
@@ -338,7 +345,7 @@ private struct TeachyButtonBody<Label: View>: View {
             .foregroundColor(labelColor)
             .lineLimit(1)
             .padding(.horizontal, size == .compact ? 10 : 14)
-            .frame(height: size == .large ? 34 : (size == .regular ? 28 : 22))
+            .frame(height: kind == .prominent && size == .large ? 44 : (size == .large ? 34 : (size == .regular ? 28 : 22)))
             .frame(maxWidth: isFullWidth ? .infinity : nil)
             .background(Capsule().fill(fillColor))
             .overlay {
@@ -361,7 +368,9 @@ private struct TeachyButtonBody<Label: View>: View {
 
     private var labelFont: Font {
         switch (size, kind) {
-        case (.regular, .primary), (.large, .primary): return DS.Fonts.sans(13, weight: .semibold)
+        case (.large, .prominent): return DS.Fonts.sans(14, weight: .semibold)
+        case (.regular, .primary), (.large, .primary), (.regular, .prominent): return DS.Fonts.sans(13, weight: .semibold)
+        case (.compact, .prominent): return DS.Fonts.sans(11.5, weight: .semibold)
         case (.regular, _), (.large, _): return DS.Fonts.control
         case (.compact, .primary): return DS.Fonts.sans(11.5, weight: .semibold)
         case (.compact, _): return DS.Fonts.controlCompact
@@ -374,6 +383,7 @@ private struct TeachyButtonBody<Label: View>: View {
         case .secondary: return DS.Colors.textPrimary
         case .quiet: return isHovered || isPressed ? DS.Colors.textPrimary : DS.Colors.textSecondary
         case .danger: return DS.Colors.destructiveText
+        case .prominent: return DS.Colors.onProminent
         }
     }
 
@@ -390,6 +400,9 @@ private struct TeachyButtonBody<Label: View>: View {
         case .danger:
             if isPressed { return DS.Colors.destructive.opacity(0.34) }
             return DS.Colors.destructive.opacity(isHovered ? 0.26 : 0.18)
+        case .prominent:
+            if isPressed { return DS.Colors.prominentFill.opacity(0.78) }
+            return DS.Colors.prominentFill.opacity(isHovered ? 0.92 : 1)
         }
     }
 }
@@ -996,46 +1009,13 @@ private struct PointerCursorView: NSViewRepresentable {
     }
 }
 
-// MARK: - I-Beam Cursor (AppKit Bridge)
-
-/// Uses AppKit's cursor rect system to reliably show an I-beam (text selection) cursor.
-/// Same approach as PointerCursorView — cursor rects are managed at the window level
-/// and don't conflict with SwiftUI's internal cursor handling.
-/// Unlike NSCursor.push()/pop() in .onHover, this avoids cursor stack imbalance
-/// when the mouse moves quickly between views.
-private class IBeamCursorNSView: NSView {
-    override func resetCursorRects() {
-        super.resetCursorRects()
-        addCursorRect(bounds, cursor: .iBeam)
-    }
-
-    /// Pass through all mouse events so the TextField underneath still receives
-    /// focus, clicks, and text selection. Cursor rects are registered with the
-    /// window (via resetCursorRects) and work independently of hit testing.
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        return nil
-    }
-}
-
-struct IBeamCursorView: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        return IBeamCursorNSView()
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        // Invalidate cursor rects when the view updates (e.g., resizes)
-        // so AppKit recalculates the cursor area.
-        nsView.window?.invalidateCursorRects(for: nsView)
-    }
-}
-
 // MARK: - Native Tooltip
 
 /// Uses AppKit's `NSView.toolTip` to show a tooltip on hover.
 /// SwiftUI's `.help()` conflicts with `.onHover` tracking areas, so
 /// this bridges directly to AppKit's tooltip system which works independently.
 ///
-/// Pass-through hit testing (like `PointerCursorNSView`/`IBeamCursorNSView` above) is
+/// Pass-through hit testing (like `PointerCursorNSView` above) is
 /// required here: `NSView.toolTip` is driven by AppKit's tracking-area system, not
 /// hit testing, so the overlay never needs to intercept clicks — but a plain `NSView`
 /// intercepts them by default, which silently ate taps on anything this modifier was
@@ -1101,4 +1081,53 @@ extension Color {
 
         return Color(red: red, green: green, blue: blue)
     }
+}
+
+// MARK: - Flow layout
+
+/// Lays children out left to right and wraps onto new lines, like tags or chips.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let result = layout(proposal: proposal, subviews: subviews)
+        return result.size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let result = layout(proposal: proposal, subviews: subviews)
+        for (index, position) in result.positions.enumerated() {
+            subviews[index].place(at: CGPoint(x: bounds.minX + position.x, y: bounds.minY + position.y), proposal: .unspecified)
+        }
+    }
+
+    private func layout(proposal: ProposedViewSize, subviews: Subviews) -> FlowLayoutResult {
+        let maxWidth = proposal.width ?? .infinity
+        var positions: [CGPoint] = []
+        var currentX: CGFloat = 0
+        var currentY: CGFloat = 0
+        var lineHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if currentX + size.width > maxWidth && currentX > 0 {
+                currentX = 0
+                currentY += lineHeight + spacing
+                lineHeight = 0
+            }
+            positions.append(CGPoint(x: currentX, y: currentY))
+            currentX += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+
+        return FlowLayoutResult(
+            size: CGSize(width: maxWidth, height: currentY + lineHeight),
+            positions: positions
+        )
+    }
+}
+
+private struct FlowLayoutResult {
+    let size: CGSize
+    let positions: [CGPoint]
 }

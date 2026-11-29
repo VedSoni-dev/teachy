@@ -48,6 +48,8 @@ struct ToolPolicyDecision: Equatable {
     let detail: String
     /// The app (or site host) the consent is scoped to. Empty = the tool as a whole.
     let appScope: String
+    /// Ask even in auto mode (the person chose "ask before taking my mouse").
+    var bypassesAutoMode = false
 
     /// "Always allow" and "allow for this job" are remembered per tool + app.
     var grantKey: String { "\(toolName)|\(appScope.lowercased())" }
@@ -201,6 +203,12 @@ enum ToolPolicy {
 
         case "read_file", "grep", "glob", "list_directory":
             return classifyFileRead(toolName: toolName, arguments: arguments, settings: settings)
+
+        case "redact_image":
+            // Reads one image (judged like read_file, so secret-looking files still ask) and
+            // writes a new copy only into Teachy's own output folder; the original is untouched.
+            let readDecision = classifyFileRead(toolName: "read_file", arguments: arguments, settings: settings)
+            return decision(readDecision.risk, readDecision.reason, summary: "blur private parts of an image", detail: string(arguments["path"]))
 
         case "write_file", "edit_file":
             let path = string(arguments["path"])

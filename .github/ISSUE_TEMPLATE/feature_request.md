@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Ideas for Teaching UX, courses, or the platform
+about: An idea for Teachy
 title: "[feature] "
 labels: enhancement
 ---
@@ -11,4 +11,4 @@ labels: enhancement
 **Proposal**
 
 
-**Who it helps** (learners / teachers / contributors):
+**Who it helps**

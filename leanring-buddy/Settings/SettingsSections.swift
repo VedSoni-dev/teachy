@@ -779,6 +779,25 @@ struct PrivacySettingsSection: View {
             SettingsDivider()
 
             SettingsToggleRow(
+                title: "Suggestions",
+                caption: "Once a day, a few things Teachy could take off your plate appear from the notch, each with its plan. Nothing happens until you press Do it, and results stay as drafts.",
+                isOn: $settings.suggestionsEnabled
+            )
+
+            HStack {
+                Spacer()
+                Button("Suggest things now") {
+                    // A notification rather than a direct call keeps this section free of the
+                    // suggestion engine, so settings renders still compile on their own.
+                    NotificationCenter.default.post(name: Notification.Name("teachy.suggestions.offerNow"), object: nil)
+                }
+                .teachyButton(.secondary, size: .compact)
+                .disabled(!settings.suggestionsEnabled)
+            }
+
+            SettingsDivider()
+
+            SettingsToggleRow(
                 title: "Auto permissions",
                 caption: "On: agents click, type, browse and change things without stopping to ask. They still ask every time before deleting, sending, paying, posting or touching passwords. Off: they ask before every change.",
                 isOn: $settings.agentAutoPermissions
@@ -934,6 +953,170 @@ struct AdvancedSettingsSection: View {
     }
 }
 
+
+// MARK: - Advanced (own Vercel AI Gateway key)
+
+/// Settings → Keys: the person's own keys for Jev, the fast yes/no and pick-one model
+/// that handles follow-ups about a live 3D drawing without a full model turn. One row
+/// per service (`TeachyJevProvider`). A Gemini key is Jev-only; an OpenRouter or Vercel
+/// AI Gateway key also runs chat, so saving one switches chat to it (no publik credit
+/// needed). Saving checks the key with one tiny Jev call.
+struct JevKeysSettingsSection: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Optional. An OpenRouter or Vercel AI Gateway key runs all of Teachy's chat on your own account instead of publik. Any key here also turns on Jev, which handles follow-ups about a 3D drawing (zoom, speed, \"what's that part\") in a fraction of a second. Usage is billed by that service.")
+                .font(DS.Fonts.caption)
+                .foregroundColor(DS.Colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            JevKeyRow(
+                provider: .gemini,
+                title: "Gemini",
+                caption: "A Google AI Studio key. Uses Gemini Decision 1.",
+                placeholder: "Gemini API key"
+            )
+            TeachyRule()
+            JevKeyRow(
+                provider: .openRouter,
+                title: "OpenRouter",
+                caption: "An OpenRouter key (sk-or-…). Runs chat and Jev.",
+                placeholder: "OpenRouter API key"
+            )
+            TeachyRule()
+            JevKeyRow(
+                provider: .vercelGateway,
+                title: "Vercel AI Gateway",
+                caption: "Runs chat and Jev. Wins over an OpenRouter key.",
+                placeholder: "AI Gateway API key"
+            )
+        }
+    }
+}
+
+/// One service's key: a secure field and Save, or "Key saved" and Remove.
+struct JevKeyRow: View {
+    let provider: TeachyJevProvider
+    let title: String
+    let caption: String
+    let placeholder: String
+
+    @State private var apiKeyInput: String = ""
+    @State private var isValidating: Bool = false
+    @State private var errorMessage: String?
+    @State private var isSaved: Bool = false
+
+    private var isSetByEnvironment: Bool {
+        provider == .vercelGateway && TeachyGatewayKeyStore.isFromEnvironment
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsPageLabel(title: title, caption: caption)
+
+            if isSaved {
+                HStack(spacing: 8) {
+                    TeachyStatusMark(kind: .done)
+                    Text(isSetByEnvironment ? "Key set by \(TeachyGatewayKeyStore.environmentVariableName)" : "Key saved")
+                        .font(DS.Fonts.data)
+                        .foregroundColor(DS.Colors.textSecondary)
+                    Spacer()
+                    if !isSetByEnvironment {
+                        Button("Remove") {
+                            TeachyGatewayKeyStore.removeKey(for: provider)
+                            apiKeyInput = ""
+                            errorMessage = nil
+                            isSaved = false
+                        }
+                        .teachyButton(.danger, size: .compact)
+                    }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    SecureField(
+                        "",
+                        text: $apiKeyInput,
+                        prompt: Text(placeholder).font(DS.Fonts.body).foregroundColor(DS.Colors.textQuaternary)
+                    )
+                        .textFieldStyle(.plain)
+                        .font(DS.Fonts.mono(12))
+                        .foregroundColor(DS.Colors.textPrimary)
+                        .settingsFieldWell()
+                        .onSubmit(validateAndSave)
+
+                    Button(action: validateAndSave) {
+                        Group {
+                            if isValidating {
+                                ProgressView().controlSize(.mini)
+                            } else {
+                                Text("Save")
+                            }
+                        }
+                        .frame(minWidth: 30)
+                    }
+                    .teachyButton(.secondary)
+                    .disabled(trimmedKey.isEmpty || isValidating)
+                }
+
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(DS.Fonts.caption)
+                        .foregroundColor(DS.Colors.destructiveText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .onAppear { isSaved = !(TeachyGatewayKeyStore.savedKey(for: provider) ?? "").isEmpty }
+    }
+
+    private var trimmedKey: String {
+        apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func validateAndSave() {
+        let key = trimmedKey
+        guard !key.isEmpty, !isValidating else { return }
+        // Jev picks the service from the key's prefix, so a key pasted in the wrong row would
+        // quietly go somewhere else. Say so instead.
+        if let keyProvider = TeachyJevProvider.recognized(fromKey: key), keyProvider != provider {
+            errorMessage = "That looks like a \(keyProvider.displayName) key. Paste it in the \(keyProvider.displayName) row."
+            return
+        }
+        isValidating = true
+        errorMessage = nil
+
+        Task {
+            do {
+                // The same call Teachy makes for real, so a key that passes here works for Jev.
+                _ = try await TeachyJev.ask(
+                    state: "Teachy is checking its connection.",
+                    questions: ["ok": .noul(instructions: "This is a connection check.")],
+                    timeout: 10,
+                    apiKey: key,
+                    provider: provider
+                )
+                TeachyGatewayKeyStore.saveKey(key, for: provider)
+                isSaved = true
+            } catch let jevError as TeachyJevError {
+                errorMessage = Self.errorMessage(for: jevError, provider: provider)
+            } catch {
+                errorMessage = "Couldn't reach \(provider.displayName). Check your connection."
+            }
+            isValidating = false
+        }
+    }
+
+    private static func errorMessage(for jevError: TeachyJevError, provider: TeachyJevProvider) -> String {
+        switch jevError.statusCode {
+        case 401:
+            return "That key doesn't seem valid. Check it and try again."
+        case 402:
+            return "Your \(provider.displayName) account is out of credits. Add credits, then save again."
+        case 403:
+            return "The key works, but this model isn't enabled for your \(provider.displayName) account yet: \(jevError.message)"
+        default:
+            return jevError.message
+        }
+    }
+}
 
 /// Dictation speed switches (keys documented in Dictation/DictationSpeedPolicy.swift).
 struct DictationSpeedRows: View {

@@ -845,43 +845,6 @@ private struct BlueCursorWaveformView: View {
 
 // MARK: - Chalk outline overlays (user mouse + Clicky draw)
 
-private struct ChalkStrokePathView: View {
-    let points: [CGPoint]
-    let closesPath: Bool
-
-    private let chalkColor = Color(red: 1.0, green: 0.92, blue: 0.35)
-
-    var body: some View {
-        ZStack {
-            ChalkStrokeShape(points: points, closesPath: closesPath)
-                .stroke(chalkColor.opacity(0.35), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-
-            ChalkStrokeShape(points: points, closesPath: closesPath)
-                .stroke(chalkColor.opacity(0.95), style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round))
-        }
-        .allowsHitTesting(false)
-    }
-}
-
-private struct ChalkStrokeShape: Shape {
-    let points: [CGPoint]
-    let closesPath: Bool
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard let firstPoint = points.first else { return path }
-
-        path.move(to: firstPoint)
-        for point in points.dropFirst() {
-            path.addLine(to: point)
-        }
-        if closesPath, points.count >= 3 {
-            path.closeSubpath()
-        }
-        return path
-    }
-}
-
 private struct ScreenGridChalkDrawOverlayView: View {
     let drawInstruction: ScreenGridDrawInstruction
     let screenFrame: CGRect

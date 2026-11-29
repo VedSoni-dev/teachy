@@ -31,7 +31,8 @@ enum Publik {
         pendingLogin?.resume(returning: (Wallet(handle: handle), "publik"))
         pendingLogin = nil
     }
-    static func setChoice(_ choice: String?) {}
+    static var savedChoice: String?
+    static func setChoice(_ choice: String?) { savedChoice = choice }
     static func readWallet(_ key: String) async throws -> (Int, Wallet?, String?) {
         if delayWallet { return await withCheckedContinuation { pendingWallet = $0 } }
         return (200, Wallet(handle: "current"), nil)
@@ -39,7 +40,11 @@ enum Publik {
 }
 final class GateModel: ObservableObject { @Published var screen: String? }
 struct TeachyAIBillingError: Error { let message: String; let topUpURL: URL? }
-enum TeachyAIRouter { static let isUsingPublik = true }
+enum TeachyAIRouter {
+    static var isUsingPublik = true
+    static var ownKeyEndpoint: (baseURL: String, apiKey: String)?
+}
+enum TeachyGatewayKeyStore { static let chatKeyChanged = Notification.Name("TeachyChatKeyChanged") }
 enum TeachyHubBeacon { static func send(event: String, usingPublik: Bool) {} }
 
 func expect(_ condition: @autoclosure () -> Bool, _ message: String) {
@@ -127,6 +132,26 @@ Task { @MainActor in
         absent.logOut()
         expect(!absent.isReady && absent.accountError == nil, "already-missing credential should still log out")
         print("PASS: already-missing credential")
+        // Issue #9: an OpenRouter key saved in Settings must take chat off publik.
+        let keyed = try await signedInSession(at: directory.appendingPathComponent("keyed.json"))
+        expect(keyed.choice == "publik", "the gate starts on publik")
+        keyed.reportBilling(TeachyAIBillingError(message: "top up", topUpURL: nil))
+        keyed.useOwnKey()
+        expect(keyed.choice == "publik" && keyed.billingNotice != nil, "no key saved: stay on publik")
+        TeachyAIRouter.ownKeyEndpoint = (baseURL: "https://openrouter.ai/api/v1", apiKey: "sk-or-test")
+        NotificationCenter.default.post(name: TeachyGatewayKeyStore.chatKeyChanged, object: nil, userInfo: ["saved": true])
+        await settle { keyed.choice == "own_key" }
+        expect(Publik.savedChoice == "own_key", "own-key choice must be stored")
+        expect(keyed.billingNotice == nil, "publik top-up notice must clear on own key")
+        TeachyAIRouter.isUsingPublik = false
+        keyed.reportBilling(TeachyAIBillingError(message: "late 402", topUpURL: nil))
+        expect(keyed.billingNotice == nil, "a late publik 402 must not show on own key")
+        TeachyAIRouter.ownKeyEndpoint = nil
+        NotificationCenter.default.post(name: TeachyGatewayKeyStore.chatKeyChanged, object: nil, userInfo: ["saved": false])
+        await settle { keyed.choice == "publik" }
+        expect(Publik.savedChoice == "publik", "removing the last key must fall back to publik")
+        TeachyAIRouter.isUsingPublik = true
+        print("PASS: own key takes chat off publik, and removing it falls back")
         print("ALL PUBLIK SESSION TESTS PASSED")
         exit(0)
     } catch {

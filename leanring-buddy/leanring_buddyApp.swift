@@ -89,6 +89,11 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         }
         // Scheduled routines run as agent jobs while the app is open.
         RoutineScheduler.shared.start(using: companionManager.backgroundAgentManager)
+        // Once a day: a few things Teachy could take off the person's plate, from the notch.
+        SuggestionCenter.shared.start(backgroundAgentManager: companionManager.backgroundAgentManager) { [weak self] in
+            guard let self else { return true }
+            return self.companionManager.voiceState != .idle || !AgentJobCenter.shared.activeJobs.isEmpty
+        }
         // The chat window: full conversation history, a composer and file drops (Control+Command+A).
         ChatWindowController.shared.accentColor = companionManager.selectedCursorColor.displayColor
         ChatWindowController.shared.install(onSubmit: { [weak self] text in
@@ -127,11 +132,20 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// `teachy://` links (the scheme stays registered in Info.plist) just open
-    /// the notch. The old `teachy://install?url=` course installer is gone along
-    /// with courses, so any link is treated as "show me Teachy".
+    /// `teachy://` links (the scheme stays registered in Info.plist). Skill links
+    /// stage a skill install; any other link is treated as "show me Teachy".
     func application(_ application: NSApplication, open urls: [URL]) {
         guard urls.contains(where: { $0.scheme?.lowercased() == "teachy" }) else { return }
+        // teachy://demo/… scripted recordings (off unless enabled in defaults).
+        let demoURLs = urls.filter { TeachyDemoDriver.handle($0, companionManager: companionManager) }
+        if demoURLs.count == urls.count { return }
+        // teachy://skill?url=https://… from the Skill Market's Get button: fetch the file and
+        // show it in the Skills Library, where the person confirms before it is added.
+        if let skillFileURL = urls.lazy.compactMap(SkillInstallLink.skillFileURL(from:)).first {
+            SkillsLibraryWindowController.shared.show()
+            Task { await SkillStore.shared.stageInstall(fromLink: skillFileURL) }
+            return
+        }
         notchManager?.selectedTab = .home
         notchManager?.show()
         notchManager?.expand()
