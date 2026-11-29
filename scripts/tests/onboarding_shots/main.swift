@@ -135,7 +135,9 @@ final class TeachyPublikSession: ObservableObject {
     @Published var accountError: String?
     var canLogOut = true
     func logOut() {}
-    func changePaymentChoice() {}
+    func useOwnKey() {}
+    func usePublik() {}
+    func ownKeyRemoved() {}
     func refreshWallet() async {}
     func openTopUp() {}
 }
@@ -361,40 +363,6 @@ func runShots() {
     )
     render(onNotchPanel(PublikBillingBanner()), width: panelWidth, name: "17-billing-banner-long-message")
     session.billingNotice = nil
-
-    session.wallet = Publik.Wallet(
-        claimed: true, claimURL: nil, handle: "sample", planKind: "none", planLabel: nil,
-        balanceMicros: 8_400_000, topUpURL: "https://example.com/wallet"
-    )
-    // Home mounts the Account row as the first row of its settings group.
-    func onHomeSettingsList<V: View>(_ row: V) -> some View {
-        onNotchPanel(
-            VStack(alignment: .leading, spacing: 0) {
-                row
-                SettingsDisclosureCard(icon: "waveform", title: "Voice", summary: "Puck") { EmptyView() }
-            }
-            .teachyGroup()
-            .padding(.horizontal, 6)
-        )
-    }
-    let accountRow = HostedView(onHomeSettingsList(PublikAccountSection()), width: panelWidth)
-    accountRow.settle(forSeconds: 0.4)
-    write(accountRow, name: "18-account-row-closed")
-    // The row's header is the first thing in the group.
-    click(atPointFromTopLeft: CGPoint(x: panelWidth / 2, y: 4 + 20), in: accountRow.hostingView, of: accountRow.window)
-    accountRow.settle(forSeconds: 0.6)
-    write(accountRow, name: "19-account-row-open-balance")
-
-    session.wallet = Publik.Wallet(
-        claimed: true, claimURL: nil, handle: "sample", planKind: "plan", planLabel: "Fellowship",
-        balanceMicros: 0, topUpURL: "https://example.com/wallet"
-    )
-    accountRow.settle(forSeconds: 0.3)
-    write(accountRow, name: "20-account-row-open-plan")
-
-    session.choice = "own_key"
-    accountRow.settle(forSeconds: 0.3)
-    write(accountRow, name: "21-account-row-open-own-key")
 
     if failureCount > 0 {
         print("\(failureCount) FAILED")

@@ -14,8 +14,24 @@ struct TeachyAccountSettingsPage: View {
                             .buttonStyle(SettingsGlossyButtonStyle(isSelected: true)).pointerCursor()
                     }
                 }
-                Button("Change how I pay for AI") { session.changePaymentChoice() }
-                    .teachyButton(.secondary, size: .compact)
+                if session.choice == "own_key" {
+                    Button("Use publik instead") { session.usePublik() }
+                        .teachyButton(.secondary, size: .compact)
+                } else if TeachyAIRouter.ownKeyEndpoint != nil {
+                    Button("Use my own key instead") { session.useOwnKey() }
+                        .teachyButton(.secondary, size: .compact)
+                }
+            }
+            SettingsPageGroup(title: "Your own key") {
+                Text("Paste an OpenRouter key to run Teachy's AI on your own account, with no publik credit needed. Saving it switches chat over.")
+                    .font(DS.Fonts.caption).foregroundColor(DS.Colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                JevKeyRow(
+                    provider: .openRouter,
+                    title: "OpenRouter",
+                    caption: "An OpenRouter key (sk-or-…) from openrouter.ai/keys.",
+                    placeholder: "OpenRouter API key"
+                )
             }
             SettingsPageGroup(title: "Account") {
                 HStack {
@@ -40,7 +56,9 @@ struct TeachyAccountSettingsPage: View {
     }
 
     private var paymentTitle: String {
-        guard session.choice == "publik" else { return "Your own OpenRouter key" }
+        guard session.choice == "publik" else {
+            return TeachyGatewayKeyStore.isConfigured ? "Your own Vercel AI Gateway key" : "Your own OpenRouter key"
+        }
         guard let wallet = session.wallet else { return "Your publik account" }
         return wallet.planKind == "plan" ? (wallet.planLabel ?? "Your publik plan") : "Pay as you go with publik"
     }

@@ -237,11 +237,6 @@ struct DrawingsSection: View {
     var projectOptions: [(id: String, name: String)] = []
     var body: some View { SectionPlaceholder(title: "Drawings", detail: "12") } }
 struct BrainMemorySection: View { var body: some View { SectionPlaceholder(title: "Memory", detail: "14 things") } }
-struct PublikAccountSection: View {
-    var body: some View {
-        SettingsDisclosureCard(icon: "person.crop.circle", title: "Account", summary: "publik · 8.40 left") { EmptyView() }
-    }
-}
 struct BrowserExtensionSection: View {
     var body: some View {
         SettingsDisclosureCard(icon: "globe", title: "Browser", summary: "chrome · connected") { EmptyView() }

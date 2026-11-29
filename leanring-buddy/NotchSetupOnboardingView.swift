@@ -107,8 +107,8 @@ struct NotchSetupOnboardingView: View {
                 .disabled(apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || apiKeyIsValidating)
 
                 Button("I'll set it up later") {
-                    // Skip for now — the tour still plays, and the Home tab's
-                    // AI Brain section is where they can add the key later.
+                    // Skip for now: the tour still plays, and Settings → Account
+                    // is where they can add the key later.
                     withAnimation(stepChangeAnimation) {
                         hasSkippedAPIKeySetup = true
                     }
@@ -151,8 +151,8 @@ struct NotchSetupOnboardingView: View {
         apiKeyError = nil
 
         Task {
-            // Quick validation: hit OpenRouter with the key
-            var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/models")!)
+            // /auth/key needs a real key (/models answers 200 to any key)
+            var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/auth/key")!)
             request.timeoutInterval = 10
             request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
 

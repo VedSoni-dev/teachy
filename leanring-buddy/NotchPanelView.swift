@@ -13,14 +13,16 @@ struct NotchPanelView: View {
     @ObservedObject var companionManager: CompanionManager
     @ObservedObject var notchManager: NotchWindowManager
     // "I'll set it up later" on the API key step — without this flag the setup
-    // view would re-trap key-less users forever, and the Home tab (where the key
-    // can be added later) would be unreachable.
+    // view would re-trap key-less users forever, and Settings → Account (where the
+    // key can be added later) would be unreachable.
     @AppStorage("teachyHasSkippedAPIKeySetup") private var hasSkippedAPIKeySetup = false
     @ObservedObject private var publikSession = TeachyPublikSession.shared
 
     var body: some View {
         VStack(spacing: 0) {
-            if publikSession.isReady { PublikBillingBanner() }
+            if publikSession.isReady {
+                PublikBillingBanner(onUseOwnKey: { notchManager.openSettings(.account) })
+            }
             if needsSetup {
                 ScrollView {
                     NotchSetupOnboardingView(companionManager: companionManager, notchManager: notchManager)

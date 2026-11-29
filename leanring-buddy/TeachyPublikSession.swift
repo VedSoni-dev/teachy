@@ -26,6 +26,7 @@ final class TeachyPublikSession: ObservableObject {
 
     var canLogOut: Bool { !hasEnvironmentKey }
 
+    private var chatKeyObserver: NSObjectProtocol?
     private var gateTask: Task<Void, Never>?
     private var activeSessionTask: Task<Void, Never>?
 
@@ -35,6 +36,15 @@ final class TeachyPublikSession: ObservableObject {
     ) {
         self.credentialURL = credentialURL ?? Publik.credentialURL
         self.hasEnvironmentKey = !(environmentKey ?? "").isEmpty
+        chatKeyObserver = NotificationCenter.default.addObserver(
+            forName: TeachyGatewayKeyStore.chatKeyChanged, object: nil, queue: .main
+        ) { [weak self] note in
+            let saved = note.userInfo?["saved"] as? Bool ?? false
+            MainActor.assumeIsolated {
+                // Saving an OpenRouter or gateway key in Settings means "run on my key".
+                if saved { self?.useOwnKey() } else { self?.ownKeyRemoved() }
+            }
+        }
     }
 
     /// Starts the gate. `PUBLIK_SELF_TEST=1` makes the gate print its line and exit here.
@@ -54,10 +64,26 @@ final class TeachyPublikSession: ObservableObject {
         }
     }
 
-    /// Settings → "Change": ask again how to pay for AI.
-    func changePaymentChoice() {
-        Publik.setChoice(nil)
-        restartGate()
+    /// Run chat on the person's own key (OpenRouter or Vercel AI Gateway). Clears any
+    /// publik "top up" notice, since publik credit no longer matters.
+    /// The gate picks publik on its own since 2.4, so this is the only way onto a key.
+    func useOwnKey() {
+        guard TeachyAIRouter.ownKeyEndpoint != nil else { return }
+        Publik.setChoice("own_key")
+        choice = "own_key"
+        billingNotice = nil
+    }
+
+    /// Run chat on publik again.
+    func usePublik() {
+        Publik.setChoice("publik")
+        choice = "publik"
+    }
+
+    /// A key was removed in Settings: with no key left, chat goes back to publik
+    /// instead of failing with "not connected".
+    func ownKeyRemoved() {
+        if choice == "own_key" && TeachyAIRouter.ownKeyEndpoint == nil { usePublik() }
     }
 
     func logOut() {
@@ -113,7 +139,8 @@ final class TeachyPublikSession: ObservableObject {
     }
 
     func reportBilling(_ error: TeachyAIBillingError) {
-        guard isReady else { return }
+        // A late 402 from a publik call made before switching to an own key is stale.
+        guard isReady, TeachyAIRouter.isUsingPublik else { return }
         billingNotice = error
     }
 

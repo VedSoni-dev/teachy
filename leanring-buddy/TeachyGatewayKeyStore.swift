@@ -9,8 +9,8 @@
 //
 //  Jev is also on OpenRouter (its Decisions API), and Google's Gemini Decision 1
 //  answers the same questions, so an OpenRouter or Gemini key can be saved here
-//  for Jev alone. Each is a separate Keychain item from the sign-in
-//  "own key" (TeachyAPIKeyStore), so saving it never changes how chat is routed.
+//  as well. A Gemini key is Jev-only. An OpenRouter key saved here also runs chat
+//  (TeachyAIRouter.ownKeyEndpoint reads it after the first-run TeachyAPIKeyStore key).
 //
 //  Keychain only (no UserDefaults copy). AI_GATEWAY_API_KEY in the environment
 //  overrides it, for development. Never print or log the key.
@@ -25,6 +25,10 @@ enum TeachyGatewayKeyStore {
     private static let openRouterJevAccount = "openrouter-jev"
     private static let geminiJevAccount = "gemini-jev"
     static let environmentVariableName = "AI_GATEWAY_API_KEY"
+
+    /// Posted after a key that can run chat (OpenRouter or gateway) is saved or removed.
+    /// `userInfo["saved"]` is a Bool. TeachyPublikSession listens and switches chat routing.
+    static let chatKeyChanged = Notification.Name("TeachyChatKeyChanged")
 
     /// The key in use: the environment override first, then the Keychain.
     static var apiKey: String? {
@@ -66,6 +70,7 @@ enum TeachyGatewayKeyStore {
 
     static func saveKey(_ key: String, for provider: TeachyJevProvider) {
         if provider == .vercelGateway { save(key) } else { saveJevOnlyKey(key, for: provider) }
+        announceChatKeyChange(for: provider, saved: true)
     }
 
     static func removeKey(for provider: TeachyJevProvider) {
@@ -74,6 +79,12 @@ enum TeachyGatewayKeyStore {
         } else if let jevOnlyAccount = jevOnlyAccount(for: provider) {
             remove(account: jevOnlyAccount)
         }
+        announceChatKeyChange(for: provider, saved: false)
+    }
+
+    private static func announceChatKeyChange(for provider: TeachyJevProvider, saved: Bool) {
+        guard provider != .gemini else { return } // Gemini keys are Jev-only
+        NotificationCenter.default.post(name: chatKeyChanged, object: nil, userInfo: ["saved": saved])
     }
 
     static func removeJevOnlyKeys() {

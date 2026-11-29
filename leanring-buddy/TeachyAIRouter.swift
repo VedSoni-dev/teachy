@@ -106,13 +106,16 @@ enum TeachyAIRouter {
         }
     }
 
-    /// The person's own key: a Vercel AI Gateway key wins over an OpenRouter key.
+    /// The person's own key: a Vercel AI Gateway key wins over an OpenRouter key. The
+    /// OpenRouter key can come from first-run setup or from Settings → Keys; both work.
     static var ownKeyEndpoint: (baseURL: String, apiKey: String)? {
         if let gatewayKey = TeachyGatewayKeyStore.apiKey, !gatewayKey.isEmpty {
             return (baseURL: vercelGatewayBaseURL, apiKey: gatewayKey)
         }
-        if let openRouterKey = TeachyAPIKeyStore.apiKey, !openRouterKey.isEmpty {
-            return (baseURL: openRouterBaseURL, apiKey: openRouterKey)
+        for openRouterKey in [TeachyAPIKeyStore.apiKey, TeachyGatewayKeyStore.savedKey(for: .openRouter)] {
+            if let openRouterKey, !openRouterKey.isEmpty {
+                return (baseURL: openRouterBaseURL, apiKey: openRouterKey)
+            }
         }
         return nil
     }

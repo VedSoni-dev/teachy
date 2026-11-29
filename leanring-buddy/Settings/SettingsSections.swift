@@ -958,13 +958,13 @@ struct AdvancedSettingsSection: View {
 
 /// Settings → Keys: the person's own keys for Jev, the fast yes/no and pick-one model
 /// that handles follow-ups about a live 3D drawing without a full model turn. One row
-/// per service (`TeachyJevProvider`); Gemini and OpenRouter keys are Jev-only, a Vercel
-/// AI Gateway key also carries chat on the "Use my own key" path. Saving checks the key
-/// with one tiny Jev call.
+/// per service (`TeachyJevProvider`). A Gemini key is Jev-only; an OpenRouter or Vercel
+/// AI Gateway key also runs chat, so saving one switches chat to it (no publik credit
+/// needed). Saving checks the key with one tiny Jev call.
 struct JevKeysSettingsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Optional. Add a key to turn on Jev, which handles follow-ups about a 3D drawing (zoom, speed, \"what's that part\") in a fraction of a second. One key is enough. Usage is billed by that service.")
+            Text("Optional. An OpenRouter or Vercel AI Gateway key runs all of Teachy's chat on your own account instead of publik. Any key here also turns on Jev, which handles follow-ups about a 3D drawing (zoom, speed, \"what's that part\") in a fraction of a second. Usage is billed by that service.")
                 .font(DS.Fonts.caption)
                 .foregroundColor(DS.Colors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -978,14 +978,14 @@ struct JevKeysSettingsSection: View {
             JevKeyRow(
                 provider: .openRouter,
                 title: "OpenRouter",
-                caption: "An OpenRouter key (sk-or-…). Uses Jev.",
+                caption: "An OpenRouter key (sk-or-…). Runs chat and Jev.",
                 placeholder: "OpenRouter API key"
             )
             TeachyRule()
             JevKeyRow(
                 provider: .vercelGateway,
                 title: "Vercel AI Gateway",
-                caption: "Uses Jev. If you signed in with your own key, chat goes through it too.",
+                caption: "Runs chat and Jev. Wins over an OpenRouter key.",
                 placeholder: "AI Gateway API key"
             )
         }
@@ -993,7 +993,7 @@ struct JevKeysSettingsSection: View {
 }
 
 /// One service's key: a secure field and Save, or "Key saved" and Remove.
-private struct JevKeyRow: View {
+struct JevKeyRow: View {
     let provider: TeachyJevProvider
     let title: String
     let caption: String
