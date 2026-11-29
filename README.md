@@ -97,7 +97,6 @@ The full engineering map, conventions and the list of test scripts are in [AGENT
 | [`skills/`](leanring-buddy/Skills/Library) | Built-in app skills (a shortcut to `leanring-buddy/Skills/Library`) |
 | [`scripts/`](scripts) | Release, test and eval scripts |
 | [`docs/`](docs) | Design notes, specs and research |
-| [`desktop/`](desktop) · [`windows/`](windows) | Early Windows ports, paused |
 
 ## Releasing (maintainers)
 

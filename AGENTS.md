@@ -13,10 +13,6 @@ There are no courses, lessons, teach-backs or learner models any more: the cours
 
 All API keys live on the Teachy proxy (local dev server or Cloudflare Worker) — nothing sensitive ships in the app.
 
-## Windows port (`windows/`)
-
-Native Windows companion app (C# / .NET 8 / WPF) sharing the worker proxy, course JSON format, `~/.teachy` layout, and the `[POINT:...]` 24×16 grid-pointing contract. Three projects: `Teachy.Engine` (platform-free logic), `Teachy.Platform` (keyboard hook PTT, GDI capture + grid burn, NAudio mic, System.Speech STT, SAPI TTS, DPAPI key storage), `Teachy.App` (WPF tray shell, panel, click-through cursor overlay). Push-to-talk is **Ctrl+Alt**. Build: `cd windows && dotnet build Teachy.sln`. Phase roadmap in `windows/README.md`. Changes to the grid contract, course JSON, or worker routes must stay compatible with both apps.
-
 ## Architecture
 
 - **App Type**: Menu bar-only (`LSUIElement=true`), no dock icon or main window
@@ -296,7 +292,7 @@ Do NOT update this file for minor edits, bug fixes, or changes that don't affect
 - `leanring-buddy/TeachyAIRouter.swift` is the only path to a model. Users never pick a model: the router maps each job to a tier (quickCheck → fast, coach/agent/write → balanced, plan → smart), falls back to the next tier on errors, remembers tiers that reject images, and never falls back on 402.
 - `ClaudeAPI` and `BackgroundAgentManager.sendChatRequest` call the router; the agent's web tools are local (`web_search` → publik `/search`, `web_fetch` → local fetch).
 - The "Use my own key" button on publik's gate is kept (publik requires it); that path uses the person's OpenRouter key with fixed open-weight models, still chosen per job.
-- `worker/` and the Windows port still speak OpenRouter; the macOS app no longer uses the worker for AI.
+- `worker/` still speaks OpenRouter; the macOS app no longer uses the worker for AI.
 - Self-test: `PUBLIK_SELF_TEST=1 ~/Applications/Teachy.app/Contents/MacOS/Teachy` → `publik self-test: ok teachy <version>`.
 
 ### Account switching
