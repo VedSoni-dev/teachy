@@ -4,6 +4,7 @@
 
 ## Test plan
 
-- [ ] Build & run from Xcode (Teachy scheme / leanring-buddy)
-- [ ] Local proxy `npm run local` + harness if worker touched
-- [ ] Manual check relevant teaching / update path
+- [ ] Built and ran from Xcode (leanring-buddy scheme)
+- [ ] Ran the `scripts/tests/run_*.sh` scripts for the area I touched
+- [ ] Checked the change in the real app
+- [ ] `cd worker && npm run harness` (only if `worker/` changed)

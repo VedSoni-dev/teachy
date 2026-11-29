@@ -13,17 +13,17 @@ That builds Teachy, packs a DMG, Sparkle-signs it (EdDSA), publishes a free GitH
 Always-latest download:
 
 ```
-https://github.com/VedSoni-dev/teachy/releases/latest/download/Teachy.dmg
+https://github.com/VedSoni-dev/teachy-releases/releases/latest/download/Teachy.dmg
 ```
 
-### Gatekeeper (expected without notarization)
+### Gatekeeper
 
-Community DMGs are **not** Apple-notarized. First-time users:
+Releases since 2.2 are notarized (`NOTARIZE=1`, below), so they open normally. A community build (no `NOTARIZE=1`) is not notarized, and first-time users need to:
 
-1. Drag Teachy to Applications  
+1. Drag Teachy to Applications
 2. **Right-click → Open → Open** (or Privacy & Security → Open Anyway)
 
-After that, Sparkle updates install normally. Integrity still comes from our Sparkle EdDSA key — not from Apple.
+After that, Sparkle updates install normally. Update integrity comes from the Sparkle EdDSA key either way.
 
 ### Prerequisites (community mode)
 
@@ -33,13 +33,13 @@ After that, Sparkle updates install normally. Integrity still comes from our Spa
 4. Sparkle EdDSA key in Keychain under account `teachy` (see below)
 5. Build Teachy once in Xcode so Sparkle CLI tools download
 
-### Optional: notarized releases (later, if you get Developer ID)
+### Notarized releases (what ships)
 
 ```bash
-NOTARIZE=1 ./scripts/release.sh 1.0
+NOTARIZE=1 NOTARY_PROFILE=<profile> ./scripts/release.sh 2.6
 ```
 
-Needs Apple Developer Program + Developer ID Application + `notarytool` credentials. Not required for OSS.
+Needs Apple Developer Program + Developer ID Application + `notarytool` credentials. Not required to build Teachy yourself.
 
 ### Sparkle key
 
