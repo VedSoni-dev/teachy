@@ -94,6 +94,18 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return true }
             return self.companionManager.voiceState != .idle || !AgentJobCenter.shared.activeJobs.isEmpty
         }
+        // "Want to connect Teachy to Linear?" from the notch, when a connector fits what's in front.
+        ConnectSuggestionCenter.shared.start(
+            isTeachyBusy: { [weak self] in
+                guard let self else { return true }
+                return !TeachyPublikSession.shared.isReady
+                    || !self.companionManager.hasCompletedOnboarding
+                    || self.companionManager.voiceState != .idle
+                    || !AgentJobCenter.shared.activeJobs.isEmpty
+                    || self.notchManager?.isExpanded == true
+            },
+            openIntegrations: { [weak self] in self?.notchManager?.openSettings(.integrations) }
+        )
         // The chat window: full conversation history, a composer and file drops (Control+Command+A).
         ChatWindowController.shared.accentColor = companionManager.selectedCursorColor.displayColor
         ChatWindowController.shared.install(onSubmit: { [weak self] text in

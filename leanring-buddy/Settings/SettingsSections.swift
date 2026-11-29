@@ -798,6 +798,14 @@ struct PrivacySettingsSection: View {
             SettingsDivider()
 
             SettingsToggleRow(
+                title: "Suggest connections",
+                caption: "When you're in an app or site Teachy can connect to, like Linear or Notion, the notch offers to connect it, with a few things you could ask. It only reads browser tabs you've already allowed, and asks about each service at most once a week.",
+                isOn: $settings.connectSuggestionsEnabled
+            )
+
+            SettingsDivider()
+
+            SettingsToggleRow(
                 title: "Auto permissions",
                 caption: "On: agents click, type, browse and change things without stopping to ask. They still ask every time before deleting, sending, paying, posting or touching passwords. Off: they ask before every change.",
                 isOn: $settings.agentAutoPermissions
