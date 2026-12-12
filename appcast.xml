@@ -6,6 +6,15 @@
         <description>Teachy Sparkle feed — populated by scripts/release.sh when shipping GitHub Releases.</description>
         <language>en</language>
         <item>
+            <title>2.6</title>
+            <pubDate>Sat, 12 Dec 2026 10:03:22 -0600</pubDate>
+            <sparkle:version>8</sparkle:version>
+            <sparkle:shortVersionString>2.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/VedSoni-dev/teachy-releases/releases/download/v2.6/Teachy.dmg" length="16727693" type="application/octet-stream" sparkle:edSignature="qpGEvNZOdYs77WQLn79j1S50x6LAHES9xI1Qv8JsysG8+1ZrglRVgMlhHFHnIaOZdZnpJHe/P0JlYzSsc23HAA=="/>
+        </item>
+        <item>
             <title>2.5</title>
             <pubDate>Tue, 24 Nov 2026 16:31:30 -0600</pubDate>
             <sparkle:version>7</sparkle:version>
@@ -22,15 +31,6 @@
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/VedSoni-dev/teachy-releases/releases/download/v2.4/Teachy.dmg" length="16579124" type="application/octet-stream" sparkle:edSignature="JX+XT90S40QZWJieYgYHa8gmAddJBY3WxO+ijo10yZFVDNPDY9zX7gmvOyIQLYpIXgJhbQG+t3E+GsCOa3P3BA=="/>
-        </item>
-        <item>
-            <title>2.2</title>
-            <pubDate>Wed, 18 Nov 2026 18:25:04 -0600</pubDate>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>2.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/VedSoni-dev/teachy-releases/releases/download/v2.2/Teachy.dmg" length="16215736" type="application/octet-stream" sparkle:edSignature="R4KNy8EfkbSPXigT68FgeJsLIo6W9Us1QwvUnX7CvWy0DI9ZDJ8PimqC5kTX0mxbVx2vbyc+BxFMm0W+vl9eDA=="/>
         </item>
     </channel>
 </rss>
