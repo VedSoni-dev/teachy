@@ -56,7 +56,7 @@ Signing in to publik is required either way, but it's free. With your own key yo
 | ⌨️ **Types what you say** | Hold <kbd>fn</kbd> + <kbd>control</kbd> in any text field and talk. Double-tap for hands-free. |
 | 🧠 **Remembers you** | Saved chats, a daily journal, and memory as plain Markdown in `~/.teachy/brain/` that you can open and edit. |
 | 🧩 **Learns your apps** | Add skills from the [Skills Library](https://vedsoni-dev.github.io/teachy/skillmarket/) or write your own in Markdown. |
-| 🔌 **Connects to your tools** | MCP connectors over stdio or HTTP, plus a Chrome extension for jobs that need your browser. |
+| 🔌 **Connects to your tools** | Open Linear, Notion, Stripe and 18 more and the notch offers to connect them in one click. Or add any MCP connector, plus a Chrome extension for jobs that need your browser. |
 
 **Privacy:** Teachy only sees your screen while you hold the shortcut, or while hands-free voice is on.
 
