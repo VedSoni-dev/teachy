@@ -48,6 +48,8 @@ swiftc -swift-version 5 -default-isolation MainActor -o "$OUT" \
   "$APP/EyeTracking/GazeCameraReader.swift" \
   "$APP/EyeTracking/GazeTracker.swift" \
   "$APP/EyeTracking/GazeCalibrationWindowController.swift" \
+  "$APP/TeachyJev.swift" \
+  "$APP/TeachyGatewayKeyStore.swift" \
   "$APP/Settings/TeachyActionPreferencesSection.swift" \
   scripts/tests/home_shots/Stubs.swift \
   scripts/tests/action_preferences_shots/main.swift

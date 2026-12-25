@@ -51,6 +51,7 @@ swiftc -swift-version 5 -default-isolation MainActor -o "$OUT" \
   "$APP/EyeTracking/GazeTracker.swift" \
   "$APP/EyeTracking/GazeCalibrationWindowController.swift" \
   "$APP/Settings/TeachyTouchAndGazeSettingsPage.swift" \
+  "$APP/TeachyJev.swift" "$APP/TeachyGatewayKeyStore.swift" \
   scripts/tests/home_shots/Stubs.swift \
   scripts/tests/touch_gaze_shots/main.swift
 "$OUT"

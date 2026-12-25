@@ -43,3 +43,6 @@ final class TeachySoftwareUpdater {
     static let shared = TeachySoftwareUpdater()
     let shortVersionString = "1.0"
 }
+
+// Stand-in for the real router (which pulls in the whole publik client).
+enum TeachyAIRouter { static var ownKeyEndpoint: (baseURL: String, apiKey: String)? { nil } }

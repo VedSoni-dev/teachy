@@ -21,5 +21,7 @@ swiftc -swift-version 5 -default-isolation MainActor -o "$OUT" \
   "$APP/NotchSetupOnboardingView.swift" \
   "$APP/PermissionChoreographyView.swift" \
   "$APP/PublikGateView.swift" \
+  "$APP/Touch/ScreenTapSignalProcessing.swift" \
+  "$APP/TeachyJev.swift" "$APP/TeachyGatewayKeyStore.swift" \
   scripts/tests/onboarding_shots/main.swift
 "$OUT"
