@@ -52,13 +52,13 @@ Signing in to publik is required either way, but it's free. With your own key yo
 | 🗣️ **Answers out loud** | Hold <kbd>control</kbd> + <kbd>option</kbd> and ask. It starts speaking within about half a second. |
 | 👉 **Points the way** | The blue pointer flies to the button or menu you asked about. |
 | ✏️ **Draws to explain** | Diagrams, arrows and live 3D scenes on top of your screen, narrated as they appear. Ask it to zoom, slow down or explain a part. |
-| 🤖 **Does the job** | Hand off a task and keep working. Jobs plan, run in the background, and ask before they click, type or run anything. |
+| 🤖 **Does the job** | Hand off a task and keep working. Jobs plan, run in the background, and ask before risky steps, such as sending or deleting. |
 | ⌨️ **Types what you say** | Hold <kbd>fn</kbd> + <kbd>control</kbd> in any text field and talk. Double-tap for hands-free. |
 | 🧠 **Remembers you** | Saved chats, a daily journal, and memory as plain Markdown in `~/.teachy/brain/` that you can open and edit. |
 | 🧩 **Learns your apps** | Add skills from the [Skills Library](https://vedsoni-dev.github.io/teachy/skillmarket/) or write your own in Markdown. |
 | 🔌 **Connects to your tools** | MCP connectors over stdio or HTTP, plus a Chrome extension for jobs that need your browser. |
 
-**Privacy:** Teachy only sees your screen while you hold the shortcut, or while hands-free voice is on.
+**Privacy:** Teachy looks at your screen when you ask it something, while hands-free voice is on, or when a job you gave it needs to see it.
 
 ## Build from source
 
