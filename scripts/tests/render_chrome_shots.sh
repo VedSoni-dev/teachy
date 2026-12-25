@@ -24,5 +24,6 @@ swiftc -swift-version 5 -default-isolation MainActor -o "$WORK/chrome-shots" \
   "$APP/Browser/BrowserSocketServer.swift" \
   "$APP/Browser/BrowserLink.swift" \
   "$APP/Browser/BrowserExtensionCard.swift" \
+  "$APP/TeachyJev.swift" "$APP/TeachyGatewayKeyStore.swift" \
   scripts/tests/chrome_shots/main.swift
 "$WORK/chrome-shots"

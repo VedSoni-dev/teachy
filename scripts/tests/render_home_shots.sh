@@ -47,6 +47,7 @@ swiftc -swift-version 5 -default-isolation MainActor -o "$OUT" \
   "$APP/Agent/Routines/RoutineSchedule.swift" \
   "$APP/Agent/Routines/RoutineStore.swift" \
   "$APP/Brain/BrainMarkdown.swift" \
+  "$APP/TeachyJev.swift" "$APP/TeachyGatewayKeyStore.swift" \
   scripts/tests/home_shots/ProjectsFixtures.swift \
   scripts/tests/home_shots/Stubs.swift \
   scripts/tests/home_shots/main.swift

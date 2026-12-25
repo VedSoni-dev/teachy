@@ -124,6 +124,9 @@ struct TeachyAIBillingError {
     let topUpURL: URL?
 }
 
+// Stand-in for the real router (which pulls in the whole publik client).
+enum TeachyAIRouter { static var ownKeyEndpoint: (baseURL: String, apiKey: String)? { nil } }
+
 final class TeachyPublikSession: ObservableObject {
     static let shared = TeachyPublikSession()
     let gate = GateModel()
