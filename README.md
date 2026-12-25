@@ -13,7 +13,7 @@ Hold <kbd>control</kbd> + <kbd>option</kbd>, ask about anything on your screen, 
 
 [Website](https://www.tryteachy.com) · [Changelog](https://www.tryteachy.com/changelog.html) · [All releases](https://github.com/VedSoni-dev/teachy-releases/releases) · [Report a bug](https://github.com/VedSoni-dev/teachy/issues/new?template=bug_report.md)
 
-![Teachy on macOS](clicky-demo.gif)
+![Teachy answering a question about a video editor: it says to click Share and points at the button](docs/media/teachy-hero.gif)
 
 </div>
 
