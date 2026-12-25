@@ -5,6 +5,8 @@
 **An AI that lives next to your cursor on the Mac.**
 Hold <kbd>control</kbd> + <kbd>option</kbd>, ask about anything on your screen, and Teachy answers out loud, points at the button you need, draws to explain, or does the job for you.
 
+A **Windows preview** is also in [`windows/`](windows): hold <kbd>Ctrl</kbd> + <kbd>Alt</kbd>, ask about your screen, hear the answer and see Teachy point at the right button.
+
 [![Download for macOS](https://img.shields.io/badge/Download-Teachy.dmg-black?style=for-the-badge&logo=apple)](https://github.com/VedSoni-dev/teachy-releases/releases/latest/download/Teachy.dmg)
 
 [![Latest release](https://img.shields.io/github/v/release/VedSoni-dev/teachy-releases?label=release&color=3380ff)](https://github.com/VedSoni-dev/teachy-releases/releases/latest)
@@ -34,6 +36,20 @@ Updates arrive on their own through Sparkle, or from **Settings → General → 
 Builds older than 2.2, and builds you make yourself, aren't notarized. Right-click Teachy in Applications → **Open** → **Open**, or go to **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
 </details>
 
+## Windows (first preview)
+
+A native Windows app is in [`windows/`](windows). It is a small first version: hold <kbd>Ctrl</kbd> + <kbd>Alt</kbd> to talk, capture the screen, hear the answer and see Teachy point at the right button with the overlay cursor. It uses your own OpenRouter API key (OpenRouter bills per use, so add a small credit first) and does not have publik sign-in, courses, drawing, jobs, memory or connectors yet.
+
+You need Windows 10 or 11 and the .NET 8 SDK:
+
+```powershell
+cd windows
+dotnet build Teachy.sln
+dotnet run --project Teachy.App
+```
+
+See [`windows/README.md`](windows/README.md) for the API key step, what works, what was tested and what is left.
+
 ## Paying for AI
 
 Teachy needs an AI model to think with. You pick how it's paid for:
@@ -60,7 +76,7 @@ Signing in to publik is required either way, but it's free. With your own key yo
 
 **Privacy:** Teachy only sees your screen while you hold the shortcut, or while hands-free voice is on.
 
-## Build from source
+## Build from source (macOS)
 
 You need macOS 14.2+ and Xcode 15+.
 
@@ -90,6 +106,7 @@ The full engineering map, conventions and the list of test scripts are in [AGENT
 | Folder | What it is |
 |---|---|
 | [`leanring-buddy/`](leanring-buddy) | The macOS app (Swift, SwiftUI, AppKit) |
+| [`windows/`](windows) | Windows preview app (.NET 8, WPF) |
 | [`chrome-extension/`](chrome-extension) · [`native-host/`](native-host) | Browser helper that lets jobs work in Chrome |
 | [`academy/`](academy) | The website and the Skills Library site |
 | [`skillmarket-worker/`](skillmarket-worker) | Cloudflare Worker that counts skill downloads |

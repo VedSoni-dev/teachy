@@ -20,6 +20,12 @@ teachy-sparkle-private.key
 node_modules/
 dist/
 
+# Windows build artifacts
+**/bin/
+**/obj/
+windows/publish/
+windows/*.zip
+
 # launch films (Remotion project, renders): kept out of the repo
 launch/
 

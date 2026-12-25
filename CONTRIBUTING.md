@@ -16,6 +16,8 @@ Thanks for helping. Teachy is a small open-source project, so clear bug reports 
 2. Pick the **leanring-buddy** scheme, set your signing team, and press ⌘R.
 3. Read [AGENTS.md](AGENTS.md) (`CLAUDE.md` points to the same file) for how the app fits together.
 
+For the Windows preview app, see [`windows/README.md`](windows/README.md): `cd windows`, then `dotnet build Teachy.sln`.
+
 Build from Xcode day to day. A terminal `xcodebuild` resets the macOS permissions, so the app asks for them again. If you do use it, set `SKIP_DEV_INSTALL=1` so it doesn't replace `~/Applications/Teachy.app`.
 
 ## Testing

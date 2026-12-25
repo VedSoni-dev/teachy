@@ -1,0 +1,44 @@
+name: Windows Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+
+jobs:
+  build:
+    name: Build, test and package
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test engine
+        run: dotnet test Teachy.Engine.Tests/Teachy.Engine.Tests.csproj -c Release
+
+      - name: Build app
+        run: dotnet build Teachy.sln -c Release
+
+      - name: Publish test build (win-x64, self-contained)
+        run: dotnet publish Teachy.App/Teachy.App.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Zip test build
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath Teachy-win-x64-test.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Teachy-win-x64-test
+          path: windows/Teachy-win-x64-test.zip
+          retention-days: 14

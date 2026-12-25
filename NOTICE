@@ -16,5 +16,6 @@ This product embeds or distributes:
 - [Sparkle](https://sparkle-project.org/) — software update framework (MIT / Permissive)
 - [PostHog](https://github.com/PostHog/posthog-ios) — analytics SDK (MIT)
 - Notch UI inspiration from [boring.notch](https://github.com/TheBoredTeam/boring.notch) — reference clone may live under `reference/` locally and is not required to build Teachy
+- The Windows preview in `windows/` uses [NAudio](https://github.com/naudio/NAudio) (MIT) and the Microsoft packages `System.Speech` and `System.Security.Cryptography.ProtectedData` (both MIT), restored from NuGet at build time
 
 API services used at runtime (OpenRouter, AssemblyAI, etc.) are optional and configured by the operator of the Teachy proxy — they are not redistributed with this source tree.
