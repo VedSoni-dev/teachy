@@ -1,0 +1,156 @@
+<Window x:Class="Teachy.App.PanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Teachy"
+        Width="470" Height="680"
+        MinWidth="430" MinHeight="560"
+        Background="{StaticResource Surface0}"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Border Padding="22,20,22,16">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Button DockPanel.Dock="Right" Content="Quit Teachy" Click="HandleQuitClicked"
+                        Style="{StaticResource QuietTextButtonStyle}" Padding="8,4" />
+                <TextBlock x:Name="FooterStatusText" Style="{StaticResource BodyTextStyle}" FontSize="11"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Hold Ctrl + Alt anywhere" />
+            </DockPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,8,0">
+
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Teachy" Foreground="{StaticResource TextPrimary}"
+                                       FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="Your AI buddy next to your cursor on Windows." Style="{StaticResource BodyTextStyle}" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" Width="36" Height="36" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <Polygon Points="3.72,0.59 5.63,22.51 23.65,9.90" Fill="{StaticResource TeachySpark}"
+                                     Width="28" Height="27" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Opacity="0.45" RenderTransformOrigin="0.5,0.5">
+                                <Polygon.RenderTransform>
+                                    <ScaleTransform ScaleX="1.35" ScaleY="1.35" />
+                                </Polygon.RenderTransform>
+                                <Polygon.Effect>
+                                    <BlurEffect Radius="8" />
+                                </Polygon.Effect>
+                            </Polygon>
+                            <Polygon Points="3.05,0.48 4.61,18.42 19.35,8.10" Fill="{StaticResource TeachySpark}"
+                                     Width="22" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Polygon.Effect>
+                                    <DropShadowEffect Color="#0A84FF" BlurRadius="10" ShadowDepth="0" Opacity="0.75" />
+                                </Polygon.Effect>
+                            </Polygon>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Push-to-talk hint -->
+                    <Border Background="{StaticResource Surface1}" BorderBrush="{StaticResource HairlineBrush}"
+                            BorderThickness="1" CornerRadius="12" Padding="14,11" Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="Hold" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border Style="{StaticResource KeycapStyle}">
+                                <TextBlock Text="Ctrl" Foreground="{StaticResource TextPrimary}" FontFamily="{StaticResource BodyFont}" FontSize="11.5" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="+" Foreground="{StaticResource TextTertiary}" FontFamily="{StaticResource BodyFont}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <Border Style="{StaticResource KeycapStyle}">
+                                <TextBlock Text="Alt" Foreground="{StaticResource TextPrimary}" FontFamily="{StaticResource BodyFont}" FontSize="11.5" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="and ask about your screen" Style="{StaticResource BodyTextStyle}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- API key -->
+                    <TextBlock Text="OPENROUTER API KEY" Style="{StaticResource SectionLabelStyle}" />
+                    <Grid Margin="0,0,0,7">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{StaticResource Surface2}" BorderBrush="{StaticResource HairlineBrush}"
+                                BorderThickness="1" CornerRadius="9" Padding="12,8" Margin="0,0,8,0">
+                            <PasswordBox x:Name="OpenRouterApiKeyInput" Background="Transparent" Foreground="{StaticResource TextPrimary}"
+                                         BorderThickness="0" FontFamily="Consolas" FontSize="12" CaretBrush="{StaticResource TextPrimary}"
+                                         ToolTip="Paste your OpenRouter API key" />
+                        </Border>
+                        <Button Grid.Column="1" Content="Save key" Click="HandleSaveApiKeyClicked" Style="{StaticResource PrimaryPillButtonStyle}" />
+                    </Grid>
+                    <TextBlock x:Name="ApiKeyStatusText" Text="" Style="{StaticResource BodyTextStyle}" FontSize="11"
+                               TextWrapping="Wrap" Margin="0,0,0,4" />
+                    <TextBlock Style="{StaticResource BodyTextStyle}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,16">
+                        <Run Text="Get a key at " /><Hyperlink NavigateUri="https://openrouter.ai/keys" RequestNavigate="HandleOpenRouterLink"
+                                                               Foreground="{StaticResource BrassAccent}">openrouter.ai/keys</Hyperlink><Run Text=". The key is encrypted on this PC with Windows DPAPI." />
+                    </TextBlock>
+
+                    <!-- Model -->
+                    <TextBlock Text="MODEL" Style="{StaticResource SectionLabelStyle}" />
+                    <ComboBox x:Name="ModelPickerComboBox" Margin="0,0,0,16" Style="{StaticResource TeachyComboBoxStyle}"
+                              SelectionChanged="HandleModelSelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding DisplayName}" FontFamily="{StaticResource BodyFont}"
+                                               FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="{Binding Subtitle}" FontFamily="{StaticResource BodyFont}"
+                                               Foreground="{StaticResource TextTertiary}" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- Companion cursor -->
+                    <Border Background="{StaticResource Surface1}" BorderBrush="{StaticResource HairlineBrush}"
+                            BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                <TextBlock Text="Show Teachy" Style="{StaticResource CardTitleStyle}" FontSize="12.5" />
+                                <TextBlock Text="Keep the cursor companion on screen, trailing your pointer."
+                                           Style="{StaticResource BodyTextStyle}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox x:Name="ShowTeachyCursorToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}"
+                                      VerticalAlignment="Center" Checked="HandleShowTeachyCursorChanged" Unchecked="HandleShowTeachyCursorChanged" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Typed question fallback -->
+                    <TextBlock Text="ASK BY TYPING" Style="{StaticResource SectionLabelStyle}" />
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{StaticResource Surface2}" BorderBrush="{StaticResource HairlineBrush}"
+                                BorderThickness="1" CornerRadius="9" Padding="12,8" Margin="0,0,8,0">
+                            <TextBox x:Name="TypedQuestionInput" Background="Transparent" Foreground="{StaticResource TextPrimary}"
+                                     BorderThickness="0" FontFamily="{StaticResource BodyFont}" FontSize="12.5"
+                                     CaretBrush="{StaticResource TextPrimary}" KeyDown="HandleTypedQuestionKeyDown" />
+                        </Border>
+                        <Button Grid.Column="1" Content="Ask" Click="HandleAskButtonClicked" Style="{StaticResource GhostPillButtonStyle}" />
+                    </Grid>
+                    <TextBlock Text="Voice input uses Windows Speech Recognition. You can always type here instead."
+                               Style="{StaticResource BodyTextStyle}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                    <!-- Last answer -->
+                    <TextBlock Text="LAST ANSWER" Style="{StaticResource SectionLabelStyle}" />
+                    <Border Background="{StaticResource Surface1}" BorderBrush="{StaticResource HairlineBrush}"
+                            BorderThickness="1" CornerRadius="10" Padding="13,10" MinHeight="64">
+                        <TextBlock x:Name="AnswerText" Text="Hold Ctrl + Alt and ask, or type a question above."
+                                   Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>
