@@ -14,9 +14,39 @@
 //
 
 import AppKit
+import CoreServices
 import Foundation
 
 enum BrowserActiveTabReader {
+
+    /// Whether the frontmost app is a browser Teachy can read tabs from.
+    static var frontmostIsSupportedBrowser: Bool {
+        BrowserAppleScriptDialect(bundleID: NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "") != nil
+    }
+
+    /// True only when the person has already allowed Teachy to control this browser.
+    /// Never shows macOS's Automation prompt, so background checks can call it.
+    static func hasAutomationPermission(forBundleID bundleID: String) -> Bool {
+        var target = AEAddressDesc()
+        let created = bundleID.withCString { pointer in
+            AECreateDesc(typeApplicationBundleID, pointer, strlen(pointer), &target)
+        }
+        guard created == noErr else { return false }
+        defer { AEDisposeDesc(&target) }
+        return AEDeterminePermissionToAutomateTarget(&target, typeWildCard, typeWildCard, false) == noErr
+    }
+
+    /// Just the active tab's URL, or nil (not a browser, no permission, or over 1.5 s).
+    /// With `withoutPrompting`, gives up instead of making macOS ask for Automation access.
+    static func activeTabURL(withoutPrompting: Bool = false) async -> URL? {
+        if withoutPrompting {
+            guard let bundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+                  hasAutomationPermission(forBundleID: bundleID) else { return nil }
+        }
+        guard let context = await activeTabContext(),
+              let range = context.range(of: " — ", options: .backwards) else { return nil }
+        return URL(string: String(context[range.upperBound...]).trimmingCharacters(in: .whitespaces))
+    }
 
     /// e.g. `Safari tab: "GitHub - VedSoni-dev/teachy" — https://github.com/VedSoni-dev/teachy`
     /// Hard-capped at ~1.5s so a hung or permission-blocked browser never delays a turn.
