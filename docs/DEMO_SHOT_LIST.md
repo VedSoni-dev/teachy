@@ -29,4 +29,4 @@ Film this on your Mac (QuickTime / Screen Recording). No music needed. Captions 
 
 1. Upload to X as the launch video
 2. Optional: drop a short clip into the Academy site later
-3. Tell me the file path if you want it wired into the README instead of `clicky-demo.gif`
+3. Tell me the file path if you want it wired into the README instead of `docs/media/teachy-hero.gif`
