@@ -362,6 +362,11 @@ fi
 echo "✅ appcast published"
 
 echo ""
+echo "🔎 Checking the publik listing is public (warning only)…"
+"${PROJECT_DIR}/scripts/check_publik_listing.sh" "${MARKETING_VERSION}" || \
+    echo "⚠️  Release is out, but the publik listing is not confirmed. Fix the hold before announcing."
+
+echo ""
 echo "═══════════════════════════════════════════════════════════════"
 echo "✅ Teachy v${MARKETING_VERSION} (build ${BUILD_NUMBER}) shipped!"
 echo "   Mode: ${RELEASE_MODE}"
