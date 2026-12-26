@@ -77,7 +77,8 @@ nonisolated enum ConnectorCatalog {
       {"id": "deepwiki", "name": "DeepWiki", "summary": "Ask about any public repo", "url": "https://mcp.deepwiki.com/mcp", "auth": "none"},
       {"id": "cloudflare-docs", "name": "Cloudflare Docs", "summary": "Search Cloudflare's docs", "url": "https://docs.mcp.cloudflare.com/mcp", "auth": "none"},
       {"id": "microsoft-learn", "name": "Microsoft Learn", "summary": "Search Microsoft's docs", "url": "https://learn.microsoft.com/api/mcp", "auth": "none"},
-      {"id": "aws-knowledge", "name": "AWS Knowledge", "summary": "Search AWS docs and guidance", "url": "https://knowledge-mcp.global.api.aws", "auth": "none"}
+      {"id": "aws-knowledge", "name": "AWS Knowledge", "summary": "Search AWS docs and guidance", "url": "https://knowledge-mcp.global.api.aws", "auth": "none"},
+      {"id": "health-vietnam", "name": "Health Vietnam", "summary": "Medical guides & WHO health calculators", "url": "https://healthvietnam.com/mcp", "auth": "none"}
     ]
     """
 
